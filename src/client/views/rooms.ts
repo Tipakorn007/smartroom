@@ -43,10 +43,10 @@ export function renderRoomsView(
   const heading = el("section", { class: "rooms-hero" }, [
     el("div", { class: "rooms-intro" }, [
       el("p", { class: "eyebrow", text: `อาคารเรียนรวม · ชั้น ${activeFloor}` }),
-      el("h2", { text: "ห้องไหนว่างตอนนี้" }),
+      el("h2", { text: "ค้นหาห้องติวที่ว่าง" }),
       el("p", {
         class: "muted",
-        text: "ทุกห้องนับสถานะจากการจองจริง ถ้าไม่มีคนเช็กอินภายใน 15 นาที ห้องจะกลับมาว่างให้คนอื่นจองทันที",
+        text: "ดูห้องว่าง เลือกชั้นและห้องที่ต้องการ แล้วจองหรือเข้าคิวได้เลย หากไม่เช็กอินภายใน 15 นาที ห้องจะกลับมาว่าง",
       }),
     ]),
     el("div", { class: "room-kpis", attrs: { "aria-label": "สรุปสถานะห้องในชั้นนี้" } }, [
@@ -58,9 +58,9 @@ export function renderRoomsView(
 
   const floorPicker = el("nav", {
     class: "floor-picker",
-    attrs: { role: "tablist", "aria-label": "เลือกชั้นของอาคาร" },
+    attrs: { "aria-label": "เลือกชั้นของอาคาร" },
   });
-  floorPicker.append(el("p", { class: "eyebrow floor-picker-label", text: "ชั้น" }));
+  floorPicker.append(el("p", { class: "eyebrow floor-picker-label", text: "ชั้น · ว่าง / ทั้งหมด" }));
   for (const floor of floors) {
     const floorRooms = rooms.filter((room) => room.floor === floor);
     const freeCount = floorRooms.filter((room) => room.status === "available").length;
@@ -70,8 +70,9 @@ export function renderRoomsView(
         class: `floor-option${floor === activeFloor ? " is-active" : ""}`,
         type: "button",
         attrs: {
-          role: "tab",
-          "aria-selected": String(floor === activeFloor),
+          "data-floor": String(floor),
+          "aria-pressed": String(floor === activeFloor),
+          "aria-label": `ชั้น ${floor} ห้องว่าง ${freeCount} จาก ${floorRooms.length} ห้อง`,
         },
       },
       [
@@ -105,7 +106,16 @@ export function renderRoomsView(
 
   container.replaceChildren(
     heading,
-    el("div", { class: "rooms-layout" }, [floorPicker, table]),
+    el("div", { class: "rooms-layout" }, [
+      floorPicker,
+      el("div", { class: "room-results" }, [
+        el("div", { class: "room-results-heading" }, [
+          el("h3", { text: `ห้องชั้น ${activeFloor}` }),
+          el("span", { class: "muted", text: `ว่าง ${availableCount} จาก ${roomsOnFloor.length} ห้อง` }),
+        ]),
+        table,
+      ]),
+    ]),
   );
 }
 
@@ -204,8 +214,10 @@ function buildRoomRow(
 function feature(label: string, present: boolean): HTMLElement {
   return el("span", {
     class: `room-feature${present ? " is-present" : " is-absent"}`,
-    text: `${present ? "✓" : "—"} ${label}`,
-  });
+  }, [
+    el("span", { text: `${present ? "✓" : "—"} ${label}`, attrs: { "aria-hidden": "true" } }),
+    el("span", { class: "sr-only", text: `${present ? "มี" : "ไม่มี"}${label}` }),
+  ]);
 }
 
 function buildRoomStatus(room: RoomView, entry: WaitlistEntry | undefined): HTMLElement {

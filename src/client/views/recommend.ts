@@ -10,17 +10,20 @@ import { api, ApiError } from "../api";
 import { el } from "../ui";
 
 export function renderRecommendView(container: HTMLElement, onBook: (room: Room) => void): void {
-  const heading = el("div", { class: "section-heading" }, [
-    el("div", {}, [
-      el("h2", { text: "แนะนำห้องให้เหมาะกับงานคุณ" }),
-      el("p", {
-        class: "muted",
-        text: "ระบบเลือกจากห้องที่ว่างอยู่ตอนนี้ โดยคำนึงถึงจำนวนคน คุณสมบัติ และความเงียบ",
-      }),
-    ]),
+  const heading = el("div", { class: "user-page-heading" }, [
+    el("p", { class: "eyebrow", text: "ตัวช่วยเลือกห้อง" }),
+    el("h2", { text: "หาห้องที่เหมาะกับกลุ่มคุณ" }),
+    el("p", {
+      class: "muted",
+      text: "บอกจำนวนคนและสิ่งที่ต้องการ เราจะช่วยหาจากห้องที่ว่างอยู่ตอนนี้",
+    }),
   ]);
 
-  const form = el("form", { class: "card stack" });
+  const form = el("form", { class: "card stack recommend-form" });
+  form.append(
+    el("h3", { text: "รายละเอียดการใช้งาน" }),
+    el("p", { class: "muted small", text: "เลือกความต้องการ แล้วดูห้องที่เหมาะกับคุณ" }),
+  );
   const peopleInput = el("input", {
     type: "number",
     id: "people-count",
@@ -49,8 +52,8 @@ export function renderRecommendView(container: HTMLElement, onBook: (room: Room)
   });
   const quietInput = el("input", { type: "checkbox", id: "prefer-quiet", name: "preferQuiet" });
 
-  const options = el("div", { class: "field" }, [
-    el("span", { text: "สิ่งที่ต้องใช้", class: "field-title" }),
+  const options = el("fieldset", { class: "field" }, [
+    el("legend", { text: "สิ่งที่ต้องใช้" }),
     el("div", { class: "checkbox-row" }, [
       el("label", { attrs: { for: "need-power" } }, [powerInput, el("span", { text: "ปลั๊กไฟ" })]),
       el("label", { attrs: { for: "need-whiteboard" } }, [
@@ -73,7 +76,12 @@ export function renderRecommendView(container: HTMLElement, onBook: (room: Room)
 
   form.append(peopleField, options, errorNode, submitButton);
 
-  const results = el("div", { class: "results" });
+  const results = el("div", { class: "results", attrs: { "aria-live": "polite" } }, [
+    el("div", { class: "recommend-placeholder" }, [
+      el("h3", { text: "ห้องที่แนะนำ" }),
+      el("p", { class: "muted", text: "กรอกรายละเอียดและกดค้นหา เพื่อดูห้องที่เหมาะกับคุณ" }),
+    ]),
+  ]);
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -99,7 +107,12 @@ export function renderRecommendView(container: HTMLElement, onBook: (room: Room)
     }
   }
 
-  container.append(heading, form, results);
+  container.replaceChildren(
+    el("section", { class: "recommend-page" }, [
+      heading,
+      el("div", { class: "recommend-layout" }, [form, results]),
+    ]),
+  );
 }
 
 function renderResults(
@@ -112,7 +125,7 @@ function renderResults(
     container.replaceChildren(
       el("p", {
         class: "empty muted",
-        text: `ยังไม่มีห้องว่างที่จุ ${people} คนได้ ลองลดจำนวนคน เปลี่ยนชั้น หรือรอสักครู่`,
+        text: `ยังไม่มีห้องว่างที่จุ ${people} คนได้ ลองลดจำนวนคนหรือรอสักครู่`,
       }),
     );
     return;

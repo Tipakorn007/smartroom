@@ -126,8 +126,7 @@ function buildShell(root: HTMLElement): void {
       text: tab.label,
       attrs: {
         "data-tab": tab.id,
-        role: "tab",
-        "aria-selected": String(state.tab === tab.id),
+        "aria-pressed": String(state.tab === tab.id),
       },
     });
     button.addEventListener("click", () => {
@@ -156,7 +155,12 @@ function buildShell(root: HTMLElement): void {
     ]),
   ]);
 
-  const main = el("main", { class: "container" });
+  const skipLink = el("a", {
+    class: "skip-link",
+    href: "#main-content",
+    text: "ข้ามไปยังเนื้อหาหลัก",
+  });
+  const main = el("main", { class: "container", id: "main-content", attrs: { tabindex: "-1" } });
   noticesElement = el("div", {
     class: "live-notices",
     attrs: { "aria-label": "การแจ้งเตือนคิวและเวลาใช้งาน" },
@@ -178,7 +182,7 @@ function buildShell(root: HTMLElement): void {
     ]),
   ]);
 
-  root.replaceChildren(header, main, footer);
+  root.replaceChildren(skipLink, header, main, footer);
 }
 
 function footerIcon(pathData: string): SVGSVGElement {
@@ -236,7 +240,7 @@ async function switchTab(tab: Tab, nav: HTMLElement): Promise<void> {
   nav.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((button) => {
     const isActive = button.dataset.tab === tab;
     button.classList.toggle("is-active", isActive);
-    button.setAttribute("aria-selected", String(isActive));
+    button.setAttribute("aria-pressed", String(isActive));
   });
 
   render();
@@ -250,6 +254,9 @@ async function switchTab(tab: Tab, nav: HTMLElement): Promise<void> {
 /** วาดเนื้อหาตามแท็บปัจจุบันจาก state (ไม่ยิง network เอง) */
 function render(): void {
   if (!contentElement) return;
+  const focusedFloor = document.activeElement instanceof HTMLButtonElement
+    ? document.activeElement.dataset.floor
+    : undefined;
   contentElement.replaceChildren();
   updateLiveNotices();
 
@@ -272,6 +279,11 @@ function render(): void {
       onAcceptWaitlist: (entry) => void acceptOffer(entry),
       onCancelWaitlist: (entry) => void cancelQueue(entry),
     });
+    if (focusedFloor !== undefined) {
+      contentElement.querySelectorAll<HTMLButtonElement>("[data-floor]").forEach((button) => {
+        if (button.dataset.floor === focusedFloor) button.focus({ preventScroll: true });
+      });
+    }
     if (state.roomsError) {
       contentElement.prepend(
         retryCard("โหลดข้อมูลห้องไม่สำเร็จ", state.roomsError, () => void refreshRooms()),

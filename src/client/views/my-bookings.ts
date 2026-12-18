@@ -8,14 +8,17 @@ export function renderMyBookingsView(
   onCancel: (token: string) => void,
 ): void {
   const page = el("section", { class: "stack my-bookings-page" }, [
-    el("div", { class: "section-heading" }, [
+    el("div", { class: "user-page-heading" }, [
       el("p", { class: "eyebrow", text: "บัญชีในอุปกรณ์นี้" }),
       el("h2", { text: "การจองของฉัน" }),
-      el("p", { class: "muted", text: "ดูสถานะและประวัติการจอง ยืนยันหรือยกเลิกรายการที่ยังไม่เช็กอินได้" }),
+      el("p", { class: "muted", text: "ดูสถานะและประวัติการจอง รวมถึงคิวที่ผูกกับเบราว์เซอร์นี้" }),
     ]),
   ]);
 
-  if (!entries.length) page.append(el("section", { class: "card empty muted", text: "ยังไม่มีประวัติการจอง" }));
+  if (!entries.length) page.append(el("section", { class: "card booking-empty" }, [
+    el("h3", { text: "ยังไม่มีประวัติการจอง" }),
+    el("p", { class: "muted", text: "รายการจองในเบราว์เซอร์นี้จะแสดงที่นี่" }),
+  ]));
 
   for (const entry of entries) {
     const { booking, room } = entry;
@@ -43,7 +46,10 @@ export function renderMyBookingsView(
   }
 
   page.append(el("h3", { text: "คิวของฉัน" }));
-  if (!waitlists.length) page.append(el("section", { class: "card empty muted", text: "ยังไม่มีประวัติคิว" }));
+  if (!waitlists.length) page.append(el("section", { class: "card booking-empty" }, [
+    el("h4", { text: "ยังไม่มีประวัติคิว" }),
+    el("p", { class: "muted", text: "เมื่อเข้าคิวรอห้อง คุณจะดูสถานะได้ที่นี่" }),
+  ]));
   for (const entry of waitlists) {
     const state = entry.status === "waiting" ? `รอคิวที่ ${entry.position ?? "—"}`
       : entry.status === "offered" ? "ได้รับข้อเสนอแล้ว"
