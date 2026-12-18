@@ -3223,8 +3223,10 @@ textarea,
 }
 
 #app .floor-option.is-active {
+  border-width: 2px;
   border-color: var(--primary);
   background: var(--surface-muted);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 25%, transparent);
 }
 
 #app .room-results {
