@@ -3218,7 +3218,7 @@ textarea,
 }
 
 #app .floor-option {
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
   border-radius: 9px;
 }
 
